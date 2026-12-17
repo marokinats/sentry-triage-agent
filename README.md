@@ -59,6 +59,17 @@ curl -sS http://127.0.0.1:8000/ask \
 
 При ошибке 422 проверьте ключ и данные задачи. При ошибке 503 проверьте, запущена ли Ollama и есть ли `qwen3:8b` в выводе `ollama list`.
 
+## FastAPI в Docker
+
+Запустите Docker Desktop и Ollama с `qwen3:8b` на компьютере. Освободите порт 8000. Из корня проекта выполните команды для сборки образа `sentry-triage-agent:local` и проверки на `DEMO-2`.
+
+```sh
+docker compose up --build --wait
+docker compose exec -T api python < tests/smoke_docker.py
+```
+
+Сервис доступен в том же [Swagger UI](http://127.0.0.1:8000/docs). Для просмотра журнала используйте `docker compose logs api`. Команда `docker compose down` остановит сервис и сохранит черновики в томе `drafts`.
+
 ## Новая оценка качества
 
 Для запуска нужны Git и работающая Ollama с моделью. Оба режима выполнят по три попытки на каждой из [20 задач](eval/cases.jsonl), всего 120 попыток.

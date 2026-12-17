@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    image: sentry-triage-agent:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - drafts:/app/.runtime/agent
+
+volumes:
+  drafts:
