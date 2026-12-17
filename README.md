@@ -78,3 +78,17 @@ python -m eval.score --results .runtime/eval --init-reviews
 ```sh
 python -m eval.score --results .runtime/eval --gate agent
 ```
+
+## Сравнение в MLflow
+
+[Сводка сравнения](artifacts/mlflow.json) содержит метрики, идентификаторы двух запусков и версию в реестре. Чтобы повторить сравнение локально, выполните команды в активированном окружении.
+
+```sh
+python -m pip install -r requirements-mlflow.txt
+python -m eval.track
+mlflow ui --backend-store-uri .runtime/mlruns --host 127.0.0.1 --port 5001
+```
+
+Откройте [MLflow](http://127.0.0.1:5001) и выберите эксперимент `sentry-triage`. Каждый запуск `eval.track` создаёт две записи по [сохранённым ответам](artifacts/eval/) без обращения к Qwen. Для новой серии укажите `--results .runtime/eval` после заполнения оценок.
+
+В разделе Models появится версия `sentry-triage-agent`, если Agent+Tools прошёл проверку. В реестре хранятся код и примеры задач. Для выполнения разбора нужна локальная Ollama с `qwen3:8b`.
