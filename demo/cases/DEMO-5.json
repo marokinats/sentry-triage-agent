@@ -1,0 +1,107 @@
+{
+  "jira": {
+    "key": "DEMO-5",
+    "fields": {
+      "summary": "После обновления не открывается вкладка",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10005/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "000000000000000000000000000001f5",
+      "title": "ChunkLoadError: loading chunk detail failed",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "ChunkLoadError",
+                "value": "ChunkLoadError: loading chunk detail failed",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "loader.ts",
+                      "function": "loadDetail",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "old document served from cache"
+              },
+              {
+                "message": "GET old detail chunk 404"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10005"
+    },
+    {
+      "eventID": "000000000000000000000000000001f6",
+      "title": "ChunkLoadError: loading chunk detail failed",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-06T17:42:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "ChunkLoadError",
+                "value": "ChunkLoadError: loading chunk detail failed",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "loader.ts",
+                      "function": "loadDetail",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "old document served from cache"
+              },
+              {
+                "message": "GET old detail chunk 404"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10005"
+    }
+  ],
+  "sources": {
+    "web-2.4.1": {
+      "loader.ts": "return import('./detail');"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

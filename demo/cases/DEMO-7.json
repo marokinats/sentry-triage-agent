@@ -1,0 +1,113 @@
+{
+  "jira": {
+    "key": "DEMO-7",
+    "fields": {
+      "summary": "Сбой на пустом списке кандидатов",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10007/ Пустая выборка должна отображаться без строк."
+    }
+  },
+  "events": [
+    {
+      "eventID": "000000000000000000000000000002bd",
+      "title": "RangeError: invalid array length",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "RangeError",
+                "value": "RangeError: invalid array length",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "paging.ts",
+                      "function": "allocate",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "empty response"
+              },
+              {
+                "message": "totalRows=0"
+              },
+              {
+                "message": "build page"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10007"
+    },
+    {
+      "eventID": "000000000000000000000000000002be",
+      "title": "RangeError: invalid array length",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:03:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "RangeError",
+                "value": "RangeError: invalid array length",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "paging.ts",
+                      "function": "allocate",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "empty response"
+              },
+              {
+                "message": "totalRows=0"
+              },
+              {
+                "message": "build page"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10007"
+    }
+  ],
+  "sources": {
+    "web-2.4.1": {
+      "paging.ts": "return new Array(totalRows - 1);"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

@@ -1,0 +1,125 @@
+{
+  "jira": {
+    "key": "DEMO-1",
+    "fields": {
+      "summary": "После смены фильтра пропала панель действий",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10001/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000065",
+      "title": "TypeError: Cannot read properties of undefined (reading 'map')",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "TypeError",
+                "value": "TypeError: Cannot read properties of undefined (reading 'map')",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "actions.ts",
+                      "function": "renderActions",
+                      "lineNo": 18,
+                      "inApp": true
+                    },
+                    {
+                      "filename": "lib/render.js",
+                      "function": "map",
+                      "lineNo": 12,
+                      "inApp": false
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "filter changed"
+              },
+              {
+                "message": "cache reset"
+              },
+              {
+                "message": "rendering actions before reload"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10001"
+    },
+    {
+      "eventID": "00000000000000000000000000000066",
+      "title": "TypeError: Cannot read properties of undefined (reading 'map')",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:03:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "TypeError",
+                "value": "TypeError: Cannot read properties of undefined (reading 'map')",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "actions.ts",
+                      "function": "renderActions",
+                      "lineNo": 18,
+                      "inApp": true
+                    },
+                    {
+                      "filename": "lib/render.js",
+                      "function": "map",
+                      "lineNo": 12,
+                      "inApp": false
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "filter changed"
+              },
+              {
+                "message": "cache reset"
+              },
+              {
+                "message": "rendering actions before reload"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10001"
+    }
+  ],
+  "sources": {
+    "web-2.4.1": {
+      "actions.ts": "return state.actions.map(renderButton);"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

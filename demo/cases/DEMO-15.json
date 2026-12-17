@@ -1,0 +1,107 @@
+{
+  "jira": {
+    "key": "DEMO-15",
+    "fields": {
+      "summary": "Обработка пакета с новой датой падает",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10015/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "000000000000000000000000000005dd",
+      "title": "ValueError: unconverted data remains",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "ValueError",
+                "value": "ValueError: unconverted data remains",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "ingest.py",
+                      "function": "parse_date",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "producer changed date to include time zone"
+              },
+              {
+                "message": "parser expects date only"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10015"
+    },
+    {
+      "eventID": "000000000000000000000000000005de",
+      "title": "ValueError: unconverted data remains",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:03:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "ValueError",
+                "value": "ValueError: unconverted data remains",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "ingest.py",
+                      "function": "parse_date",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "producer changed date to include time zone"
+              },
+              {
+                "message": "parser expects date only"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10015"
+    }
+  ],
+  "sources": {
+    "service-1.5.0": {
+      "ingest.py": "return datetime.strptime(value, '%Y-%m-%d')"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

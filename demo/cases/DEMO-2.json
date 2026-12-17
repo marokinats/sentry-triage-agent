@@ -1,0 +1,72 @@
+{
+  "jira": {
+    "key": "DEMO-2",
+    "fields": {
+      "summary": "Карточка опыта не открывается при скрытых названиях организаций",
+      "description": "В обычном режиме карточка открывается. Когда пользователь скрывает названия организаций, этот же экран возвращает ошибку. Issue: https://sentry.example.test/organizations/training/issues/10002/"
+    }
+  },
+  "sentry_url": "https://sentry.example.test",
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000201",
+      "groupID": "10002",
+      "title": "ValidationError: history.0.organizationLabel: expected string, received null",
+      "release": {
+        "version": "profile-0.8.2"
+      },
+      "dateCreated": "2026-10-08T09:14:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "ValidationError",
+                "value": "history.0.organizationLabel: expected string, received null",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "profile_card.py",
+                      "function": "make_card",
+                      "lineNo": 18,
+                      "inApp": true
+                    },
+                    {
+                      "filename": "validator/core.py",
+                      "function": "validate",
+                      "lineNo": 42,
+                      "inApp": false
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "open history card"
+              },
+              {
+                "message": "visibility mode: private"
+              },
+              {
+                "message": "history response received (200)"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "profile-0.8.2": {
+      "profile_card.py": "class WorkItem(BaseModel):\n    organizationLabel: str\n\n\ndef make_card(reply):\n    return [WorkItem.model_validate(row) for row in reply['history']]",
+      "history-card.ts": "interface WorkItem {\n    organizationLabel: string;\n}"
+    }
+  }
+}

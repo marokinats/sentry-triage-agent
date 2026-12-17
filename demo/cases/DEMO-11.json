@@ -1,0 +1,107 @@
+{
+  "jira": {
+    "key": "DEMO-11",
+    "fields": {
+      "summary": "Разбор входящего сообщения завершается ошибкой",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10011/ Пока в очереди одновременно находятся сообщения схем v1 и v2. В старой схеме этап отсутствует, его можно пропустить."
+    }
+  },
+  "events": [
+    {
+      "eventID": "0000000000000000000000000000044d",
+      "title": "KeyError: 'stage'",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "KeyError",
+                "value": "KeyError: 'stage'",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "parser.py",
+                      "function": "stage_of",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "received schema v1 without stage"
+              },
+              {
+                "message": "parser expects v2"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10011"
+    },
+    {
+      "eventID": "0000000000000000000000000000044e",
+      "title": "KeyError: 'stage'",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:03:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "KeyError",
+                "value": "KeyError: 'stage'",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "parser.py",
+                      "function": "stage_of",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "received schema v1 without stage"
+              },
+              {
+                "message": "parser expects v2"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10011"
+    }
+  ],
+  "sources": {
+    "service-1.5.0": {
+      "parser.py": "return payload['stage']['id']"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

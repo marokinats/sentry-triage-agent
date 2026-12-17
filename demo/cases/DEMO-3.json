@@ -1,0 +1,62 @@
+{
+  "jira": {
+    "key": "DEMO-3",
+    "fields": {
+      "summary": "Кнопка продолжения списка вызывает ошибку",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10003/ На первой странице всё работает. По контракту rows — список кандидатов."
+    }
+  },
+  "events": [
+    {
+      "eventID": "0000000000000000000000000000012d",
+      "title": "TypeError: rows.filter is not a function",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "TypeError",
+                "value": "TypeError: rows.filter is not a function",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "list.ts",
+                      "function": "visibleRows",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "page 2 response: rows is an object"
+              },
+              {
+                "message": "visibleRows"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10003"
+    }
+  ],
+  "sources": {
+    "web-2.4.1": {
+      "list.ts": "return payload.rows.filter(isVisible);"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

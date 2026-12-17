@@ -1,0 +1,65 @@
+{
+  "jira": {
+    "key": "DEMO-10",
+    "fields": {
+      "summary": "Повторная доставка события даёт ошибку",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10010/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "000000000000000000000000000003e9",
+      "title": "IntegrityError: duplicate event key",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "IntegrityError",
+                "value": "IntegrityError: duplicate event key",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "worker.py",
+                      "function": "store_event",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "redelivery of same message"
+              },
+              {
+                "message": "insert"
+              },
+              {
+                "message": "unique constraint"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10010"
+    }
+  ],
+  "sources": {
+    "service-1.5.0": {
+      "worker.py": "db.insert(event_key=message.id)"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}
