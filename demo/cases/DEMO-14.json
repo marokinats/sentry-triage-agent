@@ -1,0 +1,107 @@
+{
+  "jira": {
+    "key": "DEMO-14",
+    "fields": {
+      "summary": "Фоновая обработка теряет соединение",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10014/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000579",
+      "title": "PoolTimeout: acquire timed out",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "PoolTimeout",
+                "value": "PoolTimeout: acquire timed out",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "pool.py",
+                      "function": "fetch_stats",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "waiting for connection"
+              },
+              {
+                "message": "no pool utilization metrics"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10014"
+    },
+    {
+      "eventID": "0000000000000000000000000000057a",
+      "title": "PoolTimeout: acquire timed out",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-06T17:42:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "PoolTimeout",
+                "value": "PoolTimeout: acquire timed out",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "pool.py",
+                      "function": "fetch_stats",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "waiting for connection"
+              },
+              {
+                "message": "no pool utilization metrics"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10014"
+    }
+  ],
+  "sources": {
+    "service-1.5.0": {
+      "pool.py": "with pool.acquire(timeout=1) as conn: return read(conn)"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

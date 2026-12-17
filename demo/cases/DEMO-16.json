@@ -1,0 +1,113 @@
+{
+  "jira": {
+    "key": "DEMO-16",
+    "fields": {
+      "summary": "На воркере не читается конфигурация релиза",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10016/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000641",
+      "title": "FileNotFoundError: rules.json",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "FileNotFoundError",
+                "value": "FileNotFoundError: rules.json",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "settings.py",
+                      "function": "load_rules",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "deploy new bundle"
+              },
+              {
+                "message": "manifest missing rules.json"
+              },
+              {
+                "message": "startup failed"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10016"
+    },
+    {
+      "eventID": "00000000000000000000000000000642",
+      "title": "FileNotFoundError: rules.json",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-06T17:42:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "FileNotFoundError",
+                "value": "FileNotFoundError: rules.json",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "settings.py",
+                      "function": "load_rules",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "deploy new bundle"
+              },
+              {
+                "message": "manifest missing rules.json"
+              },
+              {
+                "message": "startup failed"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10016"
+    }
+  ],
+  "sources": {
+    "service-1.5.0": {
+      "settings.py": "return (bundle / 'rules.json').read_text()"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

@@ -1,0 +1,12 @@
+{
+  "jira": {
+    "key": "DEMO-18",
+    "fields": {
+      "summary": "Группа ошибок без сохранённых событий",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10018/"
+    }
+  },
+  "events": [],
+  "sources": {},
+  "sentry_url": "https://sentry.example.test"
+}

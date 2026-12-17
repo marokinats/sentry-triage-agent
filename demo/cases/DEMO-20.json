@@ -1,0 +1,59 @@
+{
+  "jira": {
+    "key": "DEMO-20",
+    "fields": {
+      "summary": "Сбой построения карточки после обновления компонента",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10020/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "000000000000000000000000000007d1",
+      "title": "RenderError: invariant failed",
+      "release": {
+        "version": "web-3.1.0"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "RenderError",
+                "value": "invariant failed",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "card.ts",
+                      "function": "renderCard",
+                      "lineNo": 42,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "open card"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10020"
+    }
+  ],
+  "sources": {
+    "web-2.9.0": {
+      "card.ts": "return oldCard.items.map(render);"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

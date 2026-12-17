@@ -1,0 +1,113 @@
+{
+  "jira": {
+    "key": "DEMO-4",
+    "fields": {
+      "summary": "Окно ответа зависает после быстрого закрытия",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10004/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000191",
+      "title": "AbortError: request aborted",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "AbortError",
+                "value": "AbortError: request aborted",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "editor.ts",
+                      "function": "onRejected",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "modal closed"
+              },
+              {
+                "message": "AbortController.abort"
+              },
+              {
+                "message": "rejection routed to error boundary"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10004"
+    },
+    {
+      "eventID": "00000000000000000000000000000192",
+      "title": "AbortError: request aborted",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:03:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "AbortError",
+                "value": "AbortError: request aborted",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "editor.ts",
+                      "function": "onRejected",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "modal closed"
+              },
+              {
+                "message": "AbortController.abort"
+              },
+              {
+                "message": "rejection routed to error boundary"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10004"
+    }
+  ],
+  "sources": {
+    "web-2.4.1": {
+      "editor.ts": "showError(error); // Сюда попадает и штатная отмена при размонтировании компонента."
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

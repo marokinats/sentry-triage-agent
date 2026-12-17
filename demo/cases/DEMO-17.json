@@ -1,0 +1,12 @@
+{
+  "jira": {
+    "key": "DEMO-17",
+    "fields": {
+      "summary": "В задаче отсутствует привязка события",
+      "description": "Сообщение дежурного без ссылки"
+    }
+  },
+  "events": [],
+  "sources": {},
+  "sentry_url": "https://sentry.example.test"
+}

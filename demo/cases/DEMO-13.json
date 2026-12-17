@@ -1,0 +1,65 @@
+{
+  "jira": {
+    "key": "DEMO-13",
+    "fields": {
+      "summary": "Не формируется отчёт по пустой выборке",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10013/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000515",
+      "title": "ZeroDivisionError: division by zero",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "ZeroDivisionError",
+                "value": "ZeroDivisionError: division by zero",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "summary.py",
+                      "function": "mean",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "empty time range"
+              },
+              {
+                "message": "zero samples"
+              },
+              {
+                "message": "mean called"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10013"
+    }
+  ],
+  "sources": {
+    "service-1.5.0": {
+      "summary.py": "return sum(durations) / len(durations)"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

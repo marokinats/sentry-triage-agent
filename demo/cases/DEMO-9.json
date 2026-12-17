@@ -1,0 +1,113 @@
+{
+  "jira": {
+    "key": "DEMO-9",
+    "fields": {
+      "summary": "Ответ сервиса не успевает вернуться",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10009/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000385",
+      "title": "UpstreamTimeout: deadline exceeded",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "UpstreamTimeout",
+                "value": "UpstreamTimeout: deadline exceeded",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "client.py",
+                      "function": "send_request",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "call delivery"
+              },
+              {
+                "message": "timeout after 2s"
+              },
+              {
+                "message": "upstream trace missing"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10009"
+    },
+    {
+      "eventID": "00000000000000000000000000000386",
+      "title": "UpstreamTimeout: deadline exceeded",
+      "release": {
+        "version": "service-1.5.0"
+      },
+      "dateCreated": "2026-10-08T09:03:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "UpstreamTimeout",
+                "value": "UpstreamTimeout: deadline exceeded",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "client.py",
+                      "function": "send_request",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "call delivery"
+              },
+              {
+                "message": "timeout after 2s"
+              },
+              {
+                "message": "upstream trace missing"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10009"
+    }
+  ],
+  "sources": {
+    "service-1.5.0": {
+      "client.py": "return transport.get('/delivery', timeout=2)"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

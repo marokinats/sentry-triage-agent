@@ -1,0 +1,62 @@
+{
+  "jira": {
+    "key": "DEMO-8",
+    "fields": {
+      "summary": "При показе даты приглашения экран падает",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10008/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000321",
+      "title": "RangeError: Invalid time value",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "RangeError",
+                "value": "RangeError: Invalid time value",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "invite.ts",
+                      "function": "dateLabel",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "invite response: rawDate=null-string"
+              },
+              {
+                "message": "render date"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10008"
+    }
+  ],
+  "sources": {
+    "web-2.4.1": {
+      "invite.ts": "return new Date(rawDate).toISOString();"
+    }
+  },
+  "sentry_url": "https://sentry.example.test"
+}

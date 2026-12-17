@@ -1,0 +1,109 @@
+{
+  "jira": {
+    "key": "DEMO-6",
+    "fields": {
+      "summary": "Ошибка при работе с интерфейсом",
+      "description": "Issue: https://sentry.example.test/organizations/training/issues/10006/"
+    }
+  },
+  "events": [
+    {
+      "eventID": "00000000000000000000000000000259",
+      "title": "TypeError: t is undefined",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:04:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "TypeError",
+                "value": "TypeError: t is undefined",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "app.min.js",
+                      "function": "t",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "click button"
+              },
+              {
+                "message": "production bundle"
+              },
+              {
+                "message": "no source map"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10006"
+    },
+    {
+      "eventID": "0000000000000000000000000000025a",
+      "title": "TypeError: t is undefined",
+      "release": {
+        "version": "web-2.4.1"
+      },
+      "dateCreated": "2026-10-08T09:03:00Z",
+      "entries": [
+        {
+          "type": "exception",
+          "data": {
+            "values": [
+              {
+                "type": "TypeError",
+                "value": "TypeError: t is undefined",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "app.min.js",
+                      "function": "t",
+                      "lineNo": 18,
+                      "inApp": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "breadcrumbs",
+          "data": {
+            "values": [
+              {
+                "message": "click button"
+              },
+              {
+                "message": "production bundle"
+              },
+              {
+                "message": "no source map"
+              }
+            ]
+          }
+        }
+      ],
+      "groupID": "10006"
+    }
+  ],
+  "sources": {},
+  "sentry_url": "https://sentry.example.test"
+}
