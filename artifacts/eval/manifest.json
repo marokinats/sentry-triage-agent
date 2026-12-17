@@ -41,7 +41,7 @@
     "triage/baseline.py": "6d2c00a855017eff91da5914c0aa87553064fdb18bb773e358454ad4b608258a",
     "triage/draft.py": "65848896ddc02e1a3f405447d3ba89395e64a18c1f53ae7f81df006ad87e0425",
     "triage/fixtures.py": "07390731fef3526413b892ae4b5a71ee1ff05390fd8a1d9aa69c50b88ab094bb",
-    "triage/ollama.py": "11a77a47c10a38567d786dd35f6561e8d602e79e3ca52b8d59c0ee2b2aa63ff6",
+    "triage/ollama.py": "e5f3f5a3fca52dedc313e3ec33c1f0c5a49c6840d5bae3e9c321e1726ef0b877",
     "triage/reporter.py": "7e1976105d889afd386c1152a4d89345a5bb929b0adb384744b63e156d7772a6"
   },
   "measurements": {

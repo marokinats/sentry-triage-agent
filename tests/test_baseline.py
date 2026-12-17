@@ -1,6 +1,7 @@
 """Проверки Baseline, сохранения ответа и ошибок Ollama."""
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -112,11 +113,18 @@ class BaselineTests(unittest.TestCase):
 
     @patch("triage.ollama.HTTPConnection")
     def test_local_server_unavailable(self, connection):
-        """Проверяет закрытие соединения и подсказку при недоступной Ollama."""
+        """Проверяет адрес Ollama и закрытие соединения при отказе на хосте и в Docker."""
         connection.return_value.request.side_effect = ConnectionRefusedError()
-        with self.assertRaisesRegex(OllamaError, "ollama serve"):
-            generate([], {}, 11)
-        connection.return_value.close.assert_called_once()
+        for settings, host in [
+            ({}, "127.0.0.1"),
+            ({"TRIAGE_OLLAMA_HOST": "host.docker.internal"}, "host.docker.internal"),
+        ]:
+            with self.subTest(host=host), patch.dict(os.environ, settings, clear=True):
+                connection.reset_mock()
+                with self.assertRaisesRegex(OllamaError, "ollama serve"):
+                    generate([], {}, 11)
+                connection.assert_called_once_with(host, 11434, timeout=180)
+                connection.return_value.close.assert_called_once()
 
     def test_cli_preview_still_runs_offline(self):
         """Проверяет просмотр стека из терминала без локальной модели."""

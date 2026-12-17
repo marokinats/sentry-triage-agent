@@ -2,6 +2,7 @@
 
 from http.client import HTTPConnection, HTTPException
 import json
+import os
 from time import monotonic
 
 MODEL = "qwen3:8b"
@@ -17,7 +18,8 @@ class OllamaUnavailable(OllamaError):
 
 def _request(path: str, payload: dict | None = None) -> dict:
     """Запрашивает JSON у Ollama и переводит сетевые ошибки в понятные сообщения."""
-    conn = HTTPConnection("127.0.0.1", 11434, timeout=180)
+    host = os.getenv("TRIAGE_OLLAMA_HOST", "127.0.0.1")
+    conn = HTTPConnection(host, 11434, timeout=180)
     try:
         if payload is None:
             conn.request("GET", path)
@@ -39,7 +41,7 @@ def _request(path: str, payload: dict | None = None) -> dict:
         raise OllamaUnavailable("Истекло время ожидания ответа Ollama.") from exc
     except (OSError, HTTPException) as exc:
         raise OllamaUnavailable(
-            "Ollama недоступен на 127.0.0.1:11434. Запустите ollama serve."
+            "Ollama недоступна. Проверьте TRIAGE_OLLAMA_HOST и запустите ollama serve."
         ) from exc
     except ValueError as exc:
         raise OllamaError("Ollama вернул повреждённый JSON.") from exc
