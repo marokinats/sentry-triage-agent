@@ -1,0 +1,23 @@
+sentry-triage-agent:d2701e5c1ff8
+test_ask (__main__.DockerSmokeTests.test_ask)
+Сверяет ответ Agent+Tools с черновиком, записанным в том Docker. ... Версия d2701e5c1ff8, запрос f5e27841a2b84ca1b2c5667949eef49b
+ok
+test_isolation (__main__.DockerSmokeTests.test_isolation)
+Проверяет права процесса, защиту кода и отсутствие закрытых данных. ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 29.517s
+
+OK
+
+sentry-triage-agent:c95d59c
+test_ask (__main__.DockerSmokeTests.test_ask)
+Сверяет ответ Agent+Tools с черновиком, записанным в том Docker. ... ok
+test_isolation (__main__.DockerSmokeTests.test_isolation)
+Проверяет права процесса, защиту кода и отсутствие закрытых данных. ... Версия ed4c2df9cb18, запрос 1bc946ebf8904b30b80683ca839e9806
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 23.522s
+
+OK

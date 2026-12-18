@@ -1,5 +1,6 @@
 """HTTP-интерфейс Agent+Tools для разбора одной задачи Jira."""
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import logging
@@ -11,7 +12,7 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 from triage import investigate
 from triage.draft import MODE_NAMES, save_draft
@@ -53,6 +54,13 @@ class AskResponse(BaseModel):
     request_id: str
 
 
+class Feedback(BaseModel, extra="forbid"):
+    """Отметка дежурного о том, помог ли разбор выбрать следующий шаг."""
+
+    request_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    helpful: StrictBool
+
+
 class ApiError(BaseModel):
     """Пояснение к коду ошибки, которое получает клиент."""
 
@@ -72,26 +80,27 @@ async def log_request(request: Request, call_next):
         return response
     finally:
         entry = {
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "request_id": request.state.request_id,
             "version": app.version,
             "route": getattr(request.scope.get("route"), "path", None),
             "status": status,
             "latency_ms": round((monotonic() - started) * 1000, 1),
         }
-        metrics = getattr(request.state, "metrics", None)
-        if metrics:
-            entry.update(
-                {
-                    key: metrics[key]
-                    for key in ("input_tokens", "output_tokens", "model_digest")
-                }
-            )
+        entry.update(getattr(request.state, "details", {}))
         logger.info(json.dumps(entry))
 
 
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, exc: RequestValidationError):
     """Возвращает пример допустимого запроса без копирования входных данных."""
+    if request.url.path == "/feedback":
+        return JSONResponse(
+            status_code=422,
+            content={
+                "detail": "Укажите request_id разбора и helpful (true или false)."
+            },
+        )
     return JSONResponse(
         status_code=422,
         content={
@@ -119,7 +128,13 @@ def ask(body: AskRequest, request: Request) -> AskResponse:
     """Запускает тот же разбор, что и CLI, и сохраняет черновик по ключу задачи."""
     try:
         result = investigate(body.issue_key)
-        request.state.metrics = result["metrics"]
+        metrics = result["metrics"]
+        request.state.details = {
+            "model_calls": len(result["trace"]),
+            "input_tokens": metrics["input_tokens"],
+            "output_tokens": metrics["output_tokens"],
+            "model_digest": metrics["model_digest"],
+        }
         answer = AskResponse(
             issue_key=body.issue_key,
             comment=result["comment"],
@@ -138,3 +153,10 @@ def ask(body: AskRequest, request: Request) -> AskResponse:
         raise HTTPException(
             500, "Не удалось прочитать задачу или сохранить черновик."
         ) from exc
+
+
+@app.post("/feedback", status_code=202, responses={422: {"model": ApiError}})
+def feedback(body: Feedback, request: Request) -> dict[str, str]:
+    """Записывает отметку в журнал для сопоставления с успешным запросом /ask."""
+    request.state.details = {"ask_id": body.request_id, "helpful": body.helpful}
+    return {"request_id": request.state.request_id}
