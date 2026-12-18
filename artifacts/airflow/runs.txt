@@ -1,0 +1,23 @@
+Airflow 2.11.0 Standalone · sentry_triage · UTC
+
+airflow dags list-runs -d sentry_triage -o table
+dag_id        | run_id          | state   | execution_date            | start_date                       | end_date
+==============+=================+=========+===========================+==================================+=================================
+sentry_triage | 03_agent_repeat | success | 2026-12-18T22:01:16+00:00 | 2026-12-18T22:01:27.650153+00:00 | 2026-12-18T22:01:46.506964+00:00
+sentry_triage | 02_baseline     | failed  | 2026-12-18T22:00:47+00:00 | 2026-12-18T22:00:59.336921+00:00 | 2026-12-18T22:01:13.447230+00:00
+sentry_triage | 01_agent        | success | 2026-12-18T21:59:58+00:00 | 2026-12-18T22:00:16.614848+00:00 | 2026-12-18T22:00:35.484862+00:00
+
+01_agent · agent
+prepare=success → evaluate=success → validate=success → publish=success
+evaluate: 49/60, gate=pass
+publish: {"file": "agent-e19eb960e11eb70c3c47cce903bfdcb3b7441c2eb6a512ff619ee6d1b87f3eb5.zip", "reused": true}
+
+02_baseline · baseline
+prepare=success → evaluate=success → validate=failed → publish=upstream_failed
+evaluate: 8/60, gate=blocked
+validate: ValueError: Выпуск заблокирован: 8/60, порог 80%, критических нарушений 0
+
+03_agent_repeat · agent
+prepare=success → evaluate=success → validate=success → publish=success
+evaluate: 49/60, gate=pass
+publish: {"file": "agent-e19eb960e11eb70c3c47cce903bfdcb3b7441c2eb6a512ff619ee6d1b87f3eb5.zip", "reused": true}

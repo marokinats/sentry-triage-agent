@@ -103,3 +103,24 @@ mlflow ui --backend-store-uri .runtime/mlruns --host 127.0.0.1 --port 5001
 Откройте [MLflow](http://127.0.0.1:5001) и выберите эксперимент `sentry-triage`. Каждый запуск `eval.track` создаёт две записи по [сохранённым ответам](artifacts/eval/) без обращения к Qwen. Для новой серии укажите `--results .runtime/eval` после заполнения оценок.
 
 В разделе Models появится версия `sentry-triage-agent`, если Agent+Tools прошёл проверку. В реестре хранятся код и примеры задач. Для выполнения разбора нужна локальная Ollama с `qwen3:8b`.
+
+## Проверка выпуска в Airflow
+
+Запустите Docker Desktop. Из корня проекта запустите Airflow Standalone. [DAG `sentry_triage`](dags/sentry_triage.py) использует сохранённые ответы, поэтому Ollama не нужна.
+
+```sh
+docker compose up -d airflow
+```
+
+Дождитесь открытия [Airflow](http://127.0.0.1:8080). Войдите как `admin`. Пароль для локального входа покажет команда
+
+```sh
+docker compose exec -T airflow cat /opt/airflow/standalone_admin_password.txt
+```
+
+1. Откройте [sentry_triage](http://127.0.0.1:8080/dags/sentry_triage/grid) и нажмите [▶ Trigger DAG](artifacts/airflow/success.png) справа вверху.
+2. В поле [«Режим разбора»](artifacts/airflow/trigger.png) выберите **Agent+Tools** и нажмите **Trigger**. Откройте **Graph**. Когда все четыре шага станут зелёными, ZIP будет доступен в `.runtime/pipeline/`.
+3. Запустите **Baseline**. Шаг `validate` должен завершиться ошибкой. Нажмите на него и откройте **Logs**, чтобы увидеть причину.
+4. Повторите **Agent+Tools**. Во вкладке **XCom** шага `publish` проверьте, что `reused` равно `true`.
+
+Команда `docker compose stop airflow` останавливает Airflow и сохраняет историю. Для запуска [тех же шагов](pipeline.py) без интерфейса выполните `python -m pipeline` в активированном окружении.
