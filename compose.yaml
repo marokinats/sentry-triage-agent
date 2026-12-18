@@ -12,5 +12,33 @@ services:
     volumes:
       - drafts:/app/.runtime/agent
 
+  airflow:
+    profiles: [pipeline]
+    image: apache/airflow:2.11.0-python3.12
+    command: standalone
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__DATABASE__LOAD_DEFAULT_CONNECTIONS: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /project/dags
+      AIRFLOW__METRICS__TIMER_UNIT_CONSISTENCY: "true"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      PYTHONPATH: /project
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - airflow-home:/opt/airflow
+      - ./pipeline.py:/project/pipeline.py:ro
+      - ./api.py:/project/api.py:ro
+      - ./requirements.txt:/project/requirements.txt:ro
+      - ./dags:/project/dags:ro
+      - ./triage:/project/triage:ro
+      - ./eval:/project/eval:ro
+      - ./demo:/project/demo:ro
+      - ./artifacts/eval:/project/artifacts/eval:ro
+      - ./.runtime/pipeline:/project/.runtime/pipeline
+
 volumes:
   drafts:
+  airflow-home:
