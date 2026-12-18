@@ -62,6 +62,8 @@ class ApiTests(unittest.TestCase):
             entry = json.loads(logs.records[0].getMessage())
             self.assertEqual(entry["request_id"], answer["request_id"])
             self.assertEqual(entry["version"], answer["version"])
+            self.assertEqual(entry["model_calls"], 2)
+            self.assertTrue(entry["timestamp"].endswith("+00:00"))
             self.assertEqual(entry["input_tokens"], 20)
             self.assertEqual(entry["output_tokens"], 10)
             self.assertGreaterEqual(entry["latency_ms"], 0)
@@ -105,3 +107,27 @@ class ApiTests(unittest.TestCase):
                 self.assertIn("detail", response.json())
                 self.assertNotIn("Traceback", response.text)
         self.assertFalse(list(self.drafts.iterdir()))
+
+    @patch("triage.ollama.generate")
+    def test_feedback(self, model):
+        """Сохраняет оценку по идентификатору без текста, дополнительных полей и вызова модели."""
+        vote = {"request_id": "a" * 32, "helpful": True}
+        with self.assertLogs("uvicorn.error", level="INFO") as logs:
+            response = self.client.post("/feedback", json=vote)
+        self.assertEqual(response.status_code, 202)
+        event = json.loads(logs.records[0].getMessage())
+        self.assertEqual(event["ask_id"], vote["request_id"])
+        self.assertTrue(event["helpful"])
+        self.assertEqual(event["request_id"], response.headers["X-Request-ID"])
+        self.assertNotEqual(event["request_id"], event["ask_id"])
+        for invalid in (
+            {"request_id": "secret"},
+            {"note": "secret"},
+            {"helpful": "true"},
+        ):
+            with self.assertLogs("uvicorn.error", level="INFO") as logs:
+                response = self.client.post("/feedback", json=vote | invalid)
+            self.assertEqual(response.status_code, 422)
+            self.assertNotIn("secret", logs.output[0] + response.text)
+            self.assertNotIn("ask_id", logs.output[0])
+        model.assert_not_called()

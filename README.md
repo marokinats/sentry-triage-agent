@@ -70,11 +70,24 @@ curl -sS http://127.0.0.1:8000/ask \
 Запустите Docker Desktop и Ollama с `qwen3:8b` на компьютере. Освободите порт 8000. Из корня проекта выполните команды для сборки образа `sentry-triage-agent:local` и проверки на `DEMO-2`.
 
 ```sh
-docker compose up --build --wait
+docker compose up -d --build --wait api
 docker compose exec -T api python < tests/smoke_docker.py
 ```
 
-Сервис доступен в том же [Swagger UI](http://127.0.0.1:8000/docs). Для просмотра журнала используйте `docker compose logs api`. Команда `docker compose down` остановит сервис и сохранит черновики в томе `drafts`.
+Сервис доступен в том же [Swagger UI](http://127.0.0.1:8000/docs). Для просмотра журнала используйте `docker compose logs api`. Команда `docker compose stop api` остановит сервис и сохранит черновики в томе `drafts`.
+
+## Мониторинг и откат
+
+В [Swagger UI](http://127.0.0.1:8000/docs) отправьте `POST /feedback` с `request_id` из ответа `/ask` и полем `helpful`. Укажите `true`, если разбор помог выбрать следующий шаг, иначе `false`.
+
+[Сводку по версиям](monitor.py) можно получить из журнала запущенного API или из примера в репозитории.
+
+```sh
+docker compose logs --no-color --no-log-prefix api | python -m monitor
+python -m monitor < artifacts/monitoring/requests.jsonl
+```
+
+Для проверки отката запустите текущий API в Docker и выполните [инструкцию возврата к предыдущей версии](REPORT.md#откат-api).
 
 ## Новая оценка качества
 
