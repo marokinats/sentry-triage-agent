@@ -1,11 +1,14 @@
 """Командная строка для просмотра задачи и запуска разбора."""
 
 import argparse
+import json
+import subprocess
+import tomllib
 from pathlib import Path
 
 from . import investigate
 from .baseline import run_baseline
-from .draft import save_draft
+from .draft import save_draft, write_atomic
 from .fixtures import FixtureError, app_frame, load_case, sentry_group
 from .ollama import OllamaError
 
@@ -13,9 +16,16 @@ from .ollama import OllamaError
 def main() -> None:
     """Показывает события задачи или сохраняет черновик в режиме Baseline либо Agent+Tools."""
     parser = argparse.ArgumentParser(
-        description="Показать данные задачи или подготовить черновик разбора ошибки Sentry."
+        prog="python -m triage",
+        description="Показать данные задачи или подготовить черновик разбора ошибки Sentry.",
     )
     parser.add_argument("issue_key", help="Ключ задачи Jira, например DEMO-1")
+    parser.add_argument(
+        "--source",
+        choices=("local", "jira"),
+        default="local",
+        help="Источник Agent+Tools. По умолчанию local читает примеры из demo/cases",
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--baseline",
@@ -31,10 +41,15 @@ def main() -> None:
         "--seed", type=int, default=11, help="Seed генерации (по умолчанию 11)"
     )
     args = parser.parse_args()
+    if args.source == "jira" and not args.agent:
+        parser.error("Для --source jira укажите --agent.")
     try:
         if args.agent or args.baseline:
             if args.agent:
-                result = investigate(args.issue_key, args.seed)
+                key = (
+                    args.issue_key.upper() if args.source == "jira" else args.issue_key
+                )
+                result = investigate(key, args.seed, source=args.source)
                 directory = Path(".runtime/agent")
                 print(
                     "Ход разбора — "
@@ -43,7 +58,13 @@ def main() -> None:
             else:
                 result = run_baseline(args.issue_key, args.seed)
                 directory = Path(".runtime/baseline")
-            path = save_draft(result, directory)
+            if args.source == "jira":
+                from .jira import RUNTIME
+
+                path = RUNTIME / "jira" / (result["issue_key"] + ".md")
+                write_atomic(path, result["comment"] + "\n")
+            else:
+                path = save_draft(result, directory)
             print(result["comment"])
             metrics = result["metrics"]
             print(
@@ -55,7 +76,13 @@ def main() -> None:
         case = load_case(args.issue_key)
     except FixtureError as exc:
         parser.exit(2, f"{exc}\n")
-    except (OllamaError, OSError) as exc:
+    except FileNotFoundError as exc:
+        parser.exit(1, f"Не найден файл или программа {exc.filename}.\n")
+    except (KeyError, TypeError, json.JSONDecodeError, tomllib.TOMLDecodeError):
+        parser.exit(1, "Проверьте формат настроек и ответа сервиса.\n")
+    except subprocess.SubprocessError:
+        parser.exit(1, "Не удалось выполнить команду чтения данных.\n")
+    except (OllamaError, OSError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
 
     fields = case["jira"]["fields"]

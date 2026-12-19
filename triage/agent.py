@@ -63,9 +63,19 @@ def initial_evidence(context: dict) -> dict:
     }
 
 
-def run_agent(issue_key: str, seed: int = 11) -> dict:
+def run_agent(issue_key: str, seed: int = 11, *, source: str = "local") -> dict:
     """Запускает Agent+Tools и возвращает комментарий, историю действий и суммарные метрики."""
-    case = load_case(issue_key)
+    fetch_sources = None
+    if source == "local":
+        case = load_case(issue_key)
+    elif source == "jira":
+        from . import jira
+
+        case, fetch_sources = jira.load_case(issue_key)
+    else:
+        raise ValueError("Источник должен быть local или jira.")
+
+    commit_url = None
     context, event_url = incident_input(case)
     evidence = initial_evidence(context)
     remaining = TOOLS.copy()
@@ -89,6 +99,9 @@ def run_agent(issue_key: str, seed: int = 11) -> dict:
         if action == "finish":
             break
         del remaining[action]
+        if action == "read_release_sources" and fetch_sources is not None:
+            files, commit_url = fetch_sources()
+            case["sources"] = {context["event"]["release"]: files}
         observed = read_tool(action, case, context["event"])
         evidence.update(observed)
         step["returned"] = list(observed)
@@ -105,6 +118,9 @@ def run_agent(issue_key: str, seed: int = 11) -> dict:
         if finding["target"] != "need_more_evidence"
         else "уточняется после сбора свидетельств"
     )
+    if commit_url and target.startswith("source/"):
+        filename = target.split("/", 2)[2]
+        target = f"[{filename}]({commit_url}/{filename})"
     comment = "\n".join(
         [
             render(finding, event_url),
@@ -113,6 +129,10 @@ def run_agent(issue_key: str, seed: int = 11) -> dict:
             "Свидетельства — " + ", ".join(finding["evidence"]),
         ]
     )
+    if source == "jira":
+        comment = f"# [{issue_key}]({case['jira']['url']})\n\n" + comment.replace(
+            "\n", "\n\n"
+        )
     return {
         "issue_key": issue_key,
         "run_id": str(uuid4()),
