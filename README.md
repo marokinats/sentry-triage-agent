@@ -2,7 +2,7 @@
 
 По ключу задачи Jira агент готовит черновик комментария для дежурного инженера. В нём указаны симптом, возможная причина, ссылки на события и следующий шаг.
 
-**Путь А — локальная LLM.** CLI и FastAPI вызывают один и тот же [модуль разбора](triage/). Он читает синтетические данные из [demo/cases](demo/cases/), обращается к Qwen через Ollama и сохраняет черновик на диске. Поддерживаются только ключи из этого каталога. Подключений к Jira, Sentry и репозиторию исходников нет.
+**Путь А — локальная LLM.** Команда `python -m triage <ключ> --agent` запускает [Agent+Tools](triage/agent.py) с одним из двух источников. По умолчанию `--source local` читает синтетические данные из [demo/cases](demo/cases/). С параметром [`--source jira`](#разбор-по-ключу-jira) агент получает рабочую задачу и события Sentry. Оба режима сохраняют результат локально.
 
 [Паспорт проекта](project_passport.md) · [Результаты и ограничения](REPORT.md)
 
@@ -29,18 +29,23 @@ python -m pip install -r requirements.txt
 
 ## Проверка без модели
 
+Для проверки интеграции с Jira, Sentry и Forgejo без доступа к рабочим сервисам выполните следующую команду.
+
 ```sh
+python -m unittest discover -s tests -p 'test_jira.py'
+```
+
+Для полного набора тестов, включая регистрацию модели в MLflow, установите дополнительные зависимости. Затем запустите тесты и проверьте качество Agent+Tools по [сохранённым результатам](artifacts/eval/).
+
+```sh
+python -m pip install -r requirements-mlflow.txt
 python -m unittest discover -s tests
 python -m eval.score --gate agent
 ```
 
-Без MLflow пропускается один тест регистрации модели. На [сохранённых ответах](artifacts/eval/) Agent+Tools прошёл 49 из 60 проверок, Baseline — 8 из 60. Критерии и разбор ошибок приведены в [отчёте](REPORT.md).
-
 ## CI в GitHub Actions
 
-При `push`, открытии и обновлении pull request [CI](.github/workflows/ci.yml) запускает тесты и проверяет качество Agent+Tools без Ollama. Статус запуска смотрите в **Actions → CI**. Когда файл проверки появится в основной ветке, там же можно запустить её вручную через **Run workflow**.
-
-Для допуска нужны минимум 48 успешных попыток из 60 и отсутствие критических нарушений. Если хеши кода или данных расходятся с манифестом, проверка останавливается. При изменении входных файлов потребуется [новая оценка](#новая-оценка-качества). Для локального запуска всех проверок выполните `python -m pip install -r requirements-mlflow.txt`, затем [команды проверки](#проверка-без-модели).
+При `push`, открытии и обновлении pull request [CI](.github/workflows/ci.yml) запускает тесты и проверяет качество Agent+Tools без Ollama. Для допуска нужны минимум 48 успешных попыток из 60 и отсутствие критических нарушений. Статус запуска доступен в **Actions → CI**.
 
 ## Разбор задачи
 
@@ -52,6 +57,49 @@ python -m triage DEMO-2 --baseline
 ```
 
 Результат появится в терминале. Каждый режим сохраняет свой черновик в `.runtime/agent/DEMO-2.json` или `.runtime/baseline/DEMO-2.json`.
+
+## Разбор по ключу Jira
+
+Для разбора нужны доступ к сети организации и локальная Ollama с `qwen3:8b`. Рекомендуется запуск сервера с отключёнными облачными функциями через `OLLAMA_NO_CLOUD=1 ollama serve`.
+
+Создайте `.runtime/jira.toml` один раз. Если каталога нет, выполните `mkdir -p .runtime`. Замените значения примера на свои. В таблице `repos` ключ — имя проекта из релиза Sentry, значение — разрешённый репозиторий Forgejo.
+
+```toml
+jira = "https://jira.example.org"
+sentry = "https://sentry.example.org"
+organization = "example"
+forgejo = "https://git.example.org"
+login = "forgejo"
+clones = "~/projects"
+
+[repos]
+app = "team/app"
+app-js = "team/app"
+```
+
+- Для Jira создайте [личный токен доступа](https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.html) в меню **Profile → Personal Access Tokens → Create token**. Команда использует только переменную окружения `JIRA_TOKEN` для доступа к Jira REST API v2.
+- Для Sentry нужен `SENTRY_AUTH_TOKEN` с правом `event:read`. На macOS можно сохранить токен в Связке ключей через `security add-generic-password -U -a "$USER" -s sentry-triage-local -w`. Введите его в скрытом запросе. Токены в TOML не записывайте.
+- Для Forgejo нужен профиль `tea` с правом чтения. Поле `clones` указывает на каталог локальных копий. Поиск моделей Python по полям исключения требует локального коммита. Файлы из стека доступны и через API.
+
+В терминале (zsh или Bash) выполните команду ниже, вставьте токен Jira и нажмите Enter. Ввод скрыт. Переменная действует в текущей сессии терминала. После работы выполните `unset JIRA_TOKEN`.
+
+```sh
+read -rs JIRA_TOKEN && export JIRA_TOKEN
+```
+
+Запустите разбор в том же терминале.
+
+```sh
+python -m triage PROJECT-123 --agent --source jira
+```
+
+Замените `PROJECT-123` на ключ задачи со ссылкой на группу или событие Sentry. Программа читает [карточку Jira](triage/jira.py) и [указанное событие](triage/sentry.py) или до трёх событий группы за 30 дней до создания задачи.
+
+Для обоих источников `run_agent()` передаёт модели задачу и последнее событие. Qwen выбирает проверки и может сразу завершить сбор данных. Только если она запросит `read_release_sources`, [модуль Forgejo](triage/forgejo.py) проверит тег или SHA сборки и прочитает фрагменты кода этого коммита. Если версия не подтверждена, агент продолжит без исходников.
+
+Черновик сохраняется в `.runtime/jira/PROJECT-123.md`. Успешный повтор обновляет файл, при ошибке остаётся предыдущая версия. Копии карточки, событий и кода отдельно не записываются. Каталог `.runtime` исключён из Git.
+
+Источник `jira` доступен для `--agent` в CLI. Baseline, FastAPI и eval по умолчанию используют локальные примеры.
 
 ## Запуск FastAPI
 
@@ -118,6 +166,8 @@ python -m eval.score --results .runtime/eval --init-reviews
 ```sh
 python -m eval.score --results .runtime/eval --gate agent
 ```
+
+Для обновления результатов в CI перенесите `manifest.json`, `runs.jsonl` и `reviews.jsonl` из одной проверенной серии в [artifacts/eval/](artifacts/eval/). Затем повторите [проверку без модели](#проверка-без-модели).
 
 ## Сравнение в MLflow
 

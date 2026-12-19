@@ -49,16 +49,36 @@ def _request(path: str, payload: dict | None = None) -> dict:
         conn.close()
 
 
-def generate(messages: list[dict], schema: dict, seed: int) -> tuple[dict, dict]:
-    """Вызывает локальную модель по схеме и возвращает ответ, параметры, время и число токенов."""
+def local_model() -> dict:
+    """Находит установленную модель и проверяет наличие её идентификатора."""
     tags = _request("/api/tags").get("models")
     if not isinstance(tags, list) or any(not isinstance(tag, dict) for tag in tags):
         raise OllamaError("Ollama вернул некорректный список моделей.")
-    digest = next((tag.get("digest") for tag in tags if tag.get("name") == MODEL), None)
-    if not digest:
+    model = next((tag for tag in tags if tag.get("name") == MODEL), None)
+    if not model or not model.get("digest"):
         raise OllamaUnavailable(
             f"Локальная модель {MODEL} не найдена. Выполните ollama pull {MODEL}."
         )
+    return model
+
+
+def check_local_model() -> None:
+    """До чтения Jira исключает удалённый сервер и облачную модель Ollama."""
+    if os.getenv("TRIAGE_OLLAMA_HOST", "127.0.0.1") != "127.0.0.1":
+        raise ValueError("Для рабочих данных требуется локальная Ollama на 127.0.0.1.")
+    model = local_model()
+    details = _request("/api/show", {"model": MODEL})
+    if (
+        model.get("remote_host")
+        or details.get("remote_host")
+        or details.get("remote_model")
+    ):
+        raise ValueError("Облачные модели отключены для рабочих данных.")
+
+
+def generate(messages: list[dict], schema: dict, seed: int) -> tuple[dict, dict]:
+    """Вызывает локальную модель по схеме и возвращает ответ, параметры, время и число токенов."""
+    digest = local_model()["digest"]
     options = {"seed": seed, "temperature": 0.15, "num_ctx": 4096, "num_predict": 640}
     start = monotonic()
     response = _request(
