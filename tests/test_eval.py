@@ -10,6 +10,7 @@ from unittest.mock import patch
 from eval.run import RESULTS, SEEDS, SUITE, attempt, input_hashes, json_lines
 from eval.progress import snapshot
 from eval.score import checks, evaluate, read_series, summarize
+from triage.draft import MODE_NAMES
 from triage.fixtures import FixtureError, load_case
 
 
@@ -22,7 +23,12 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue(complete)
         self.assertIn("120/120", message)
         self.assertIn("Baseline 60 · Agent+Tools 60", message)
-        self.assertIn("· Agent+Tools · seed", message)
+        last = json_lines(RESULTS / "runs.jsonl")[-1]
+        mode = MODE_NAMES[last["variant"]]
+        self.assertIn(
+            f"Последняя попытка: {last['case']} · {mode} · seed {last['seed']} · {last['status']}",
+            message,
+        )
 
     def test_frozen_roster_and_inputs(self):
         """Проверяет число задач, распределение по категориям и соответствие ключей файлам."""
