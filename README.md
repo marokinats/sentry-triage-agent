@@ -2,7 +2,9 @@
 
 По ключу задачи Jira агент готовит черновик комментария для дежурного инженера. В нём указаны симптом, возможная причина, ссылки на события и следующий шаг.
 
-Проект работает локально на синтетических данных из [demo/cases](demo/cases/). Черновики сохраняются на диске. В Jira ничего не отправляется.
+**Путь А — локальная LLM.** CLI и FastAPI вызывают один и тот же [модуль разбора](triage/). Он читает синтетические данные из [demo/cases](demo/cases/), обращается к Qwen через Ollama и сохраняет черновик на диске. Поддерживаются только ключи из этого каталога. Подключений к Jira, Sentry и репозиторию исходников нет.
+
+[Паспорт проекта](project_passport.md) · [Результаты и ограничения](REPORT.md)
 
 ## Режимы работы
 
@@ -11,7 +13,11 @@
 
 ## Установка
 
-Установите Python 3.12. На macOS и Linux выполните в корне проекта следующие команды.
+- **Тесты и проверка результатов** — Git и Python 3.12.
+- **Разбор задач** — Ollama и около 5,2 ГБ на диске для модели. На Mac с M4 Pro и 48 ГБ памяти модель заняла около 5,1 ГБ.
+- **Контейнеры API и Airflow** — Docker Desktop. Сервисы можно запускать по очереди.
+
+После клонирования откройте корень проекта. Команды рассчитаны на macOS и Linux.
 
 ```sh
 python3.12 -m venv .venv
@@ -19,7 +25,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-В новом терминале повторите `source .venv/bin/activate`.
+В новом терминале повторите `source .venv/bin/activate`. Настройки описаны в [.env.example](.env.example).
 
 ## Проверка без модели
 
@@ -28,17 +34,17 @@ python -m unittest discover -s tests
 python -m eval.score --gate agent
 ```
 
-На [сохранённых ответах](artifacts/eval/) Agent+Tools прошёл 49 из 60 проверок, Baseline — 8 из 60. Критерии и разбор ошибок приведены в [отчёте](REPORT.md).
+Без MLflow пропускается один тест регистрации модели. На [сохранённых ответах](artifacts/eval/) Agent+Tools прошёл 49 из 60 проверок, Baseline — 8 из 60. Критерии и разбор ошибок приведены в [отчёте](REPORT.md).
 
 ## CI в GitHub Actions
 
-При `push`, открытии и обновлении pull request [CI](.github/workflows/ci.yml) запускает тесты и проверяет качество Agent+Tools без Ollama. Результаты доступны в **Actions → CI**. Когда файл проверки появится в основной ветке, там же можно запустить её вручную через **Run workflow**.
+При `push`, открытии и обновлении pull request [CI](.github/workflows/ci.yml) запускает тесты и проверяет качество Agent+Tools без Ollama. Статус запуска смотрите в **Actions → CI**. Когда файл проверки появится в основной ветке, там же можно запустить её вручную через **Run workflow**.
 
-Для допуска нужны минимум 48 успешных попыток из 60 и отсутствие критических нарушений. Если хеши кода или данных расходятся с манифестом, проверка останавливается. Чтобы повторить все проверки локально, выполните `python -m pip install -r requirements-mlflow.txt`, затем [команды проверки](#проверка-без-модели).
+Для допуска нужны минимум 48 успешных попыток из 60 и отсутствие критических нарушений. Если хеши кода или данных расходятся с манифестом, проверка останавливается. При изменении входных файлов потребуется [новая оценка](#новая-оценка-качества). Для локального запуска всех проверок выполните `python -m pip install -r requirements-mlflow.txt`, затем [команды проверки](#проверка-без-модели).
 
 ## Разбор задачи
 
-Установите и запустите [Ollama](https://ollama.com/download). При первом запуске скачайте модель командой `ollama pull qwen3:8b` (около 5,2 ГБ).
+Установите [Ollama](https://ollama.com/download). Запустите приложение или выполните `ollama serve` в отдельном терминале, если сервер ещё не запущен. Скачайте модель командой `ollama pull qwen3:8b`. Для повторения эксперимента сверьте ID в `ollama list` с `500a1f067a9f`.
 
 ```sh
 python -m triage DEMO-2 --agent
@@ -49,11 +55,13 @@ python -m triage DEMO-2 --baseline
 
 ## Запуск FastAPI
 
+Оставьте Ollama запущенной.
+
 ```sh
 python -m uvicorn api:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-Откройте [Swagger UI](http://127.0.0.1:8000/docs) или отправьте запрос в терминале.
+Откройте [Swagger UI](http://127.0.0.1:8000/docs) или отправьте запрос из второго терминала.
 
 ```sh
 curl -sS http://127.0.0.1:8000/ask \
@@ -67,7 +75,7 @@ curl -sS http://127.0.0.1:8000/ask \
 
 ## FastAPI в Docker
 
-Запустите Docker Desktop и Ollama с `qwen3:8b` на компьютере. Освободите порт 8000. Из корня проекта выполните команды для сборки образа `sentry-triage-agent:local` и проверки на `DEMO-2`.
+Запустите Docker Desktop и Ollama с `qwen3:8b` на компьютере. Если на порту 8000 уже работает Uvicorn, остановите его сочетанием `Ctrl+C`. Из корня проекта выполните команды для сборки образа `sentry-triage-agent:local` и проверки на `DEMO-2`.
 
 ```sh
 docker compose up -d --build --wait api
@@ -97,13 +105,15 @@ python -m monitor < artifacts/monitoring/requests.jsonl
 python -m eval.run --out .runtime/eval
 ```
 
-Следить за прогрессом можно в отдельном терминале командой `python -m eval.progress --watch`. После завершения подготовьте файл оценок.
+Следите за прогрессом в отдельном терминале командой `python -m eval.progress --watch`. После прерывания повторите команду запуска. Если серия уже завершена, задайте новый каталог в `--out` и укажите его в последующих командах через `--results`.
+
+По окончании серии один раз создайте файл оценок.
 
 ```sh
 python -m eval.score --results .runtime/eval --init-reviews
 ```
 
-Заполните `passed` и `reason` в `.runtime/eval/reviews.jsonl` по [правилам оценки](eval/protocol.md). Затем проверьте результат.
+Для каждого из 108 ответов заполните `passed` и `reason` в `.runtime/eval/reviews.jsonl` по [правилам оценки](eval/protocol.md). Остальные 12 попыток — ожидаемые отказы, их проверяет программа. Затем проверьте результат.
 
 ```sh
 python -m eval.score --results .runtime/eval --gate agent
@@ -119,19 +129,19 @@ python -m eval.track
 mlflow ui --backend-store-uri .runtime/mlruns --host 127.0.0.1 --port 5001
 ```
 
-Откройте [MLflow](http://127.0.0.1:5001) и выберите эксперимент `sentry-triage`. Каждый запуск `eval.track` создаёт две записи по [сохранённым ответам](artifacts/eval/) без обращения к Qwen. Для новой серии укажите `--results .runtime/eval` после заполнения оценок.
+Откройте [MLflow](http://127.0.0.1:5001) и выберите эксперимент `sentry-triage`. Каждый запуск `eval.track` создаёт две записи по [сохранённым ответам](artifacts/eval/) без обращения к Qwen. Идентификаторы запусков у каждого локального хранилища свои. Для новой серии после заполнения оценок выполните `python -m eval.track --results .runtime/eval`.
 
 В разделе Models появится версия `sentry-triage-agent`, если Agent+Tools прошёл проверку. В реестре хранятся код и примеры задач. Для выполнения разбора нужна локальная Ollama с `qwen3:8b`.
 
 ## Проверка выпуска в Airflow
 
-Запустите Docker Desktop. Из корня проекта запустите Airflow Standalone. [DAG `sentry_triage`](dags/sentry_triage.py) использует сохранённые ответы, поэтому Ollama не нужна.
+Откройте Docker Desktop и освободите порт 8080. Запустите Airflow Standalone. [DAG `sentry_triage`](dags/sentry_triage.py) использует сохранённые ответы, поэтому Ollama не нужна.
 
 ```sh
 docker compose up -d airflow
 ```
 
-Дождитесь открытия [Airflow](http://127.0.0.1:8080). Войдите как `admin`. Пароль для локального входа покажет команда
+Дождитесь открытия [Airflow](http://127.0.0.1:8080). Войдите как `admin`. Получите локальный пароль командой из корня проекта.
 
 ```sh
 docker compose exec -T airflow cat /opt/airflow/standalone_admin_password.txt
