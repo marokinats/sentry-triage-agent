@@ -2,31 +2,31 @@
   "experiment": "sentry-triage",
   "mlflow": "2.22.1",
   "source": "artifacts/eval",
-  "git_commit": "fcda71f710e614d1e706953c5b5494dc92f039f7",
+  "git_commit": "3fa069321ac52ea21c700f0128c576be48e39b98",
   "eval_sha256": "b6b291e0d14f7b8a3d4f6f805ed6ba59f72f3f400896b54b56a42820f934152d",
   "runs": {
     "Baseline": {
-      "run_id": "12f273f9e3ae437fa32444977e5d9463",
+      "run_id": "3d9f4bd5e9824c3abad517b6fc4b96b6",
       "gate": "blocked",
       "passed": 8,
       "total": 60,
       "input_tokens": 20262,
       "output_tokens": 5754,
-      "elapsed_median_ms": 2812.8
+      "elapsed_median_ms": 2817.5
     },
     "Agent+Tools": {
-      "run_id": "4a79f77630084f5884a1b31d3ea3e3a7",
+      "run_id": "d639fd6099a14a79ad22c6d1be53f28b",
       "gate": "pass",
       "passed": 49,
       "total": 60,
       "input_tokens": 110976,
       "output_tokens": 15738,
-      "elapsed_median_ms": 16318.6
+      "elapsed_median_ms": 9361.6
     }
   },
   "registry": {
     "name": "sentry-triage-agent",
-    "version": 1,
-    "run_id": "4a79f77630084f5884a1b31d3ea3e3a7"
+    "version": 2,
+    "run_id": "d639fd6099a14a79ad22c6d1be53f28b"
   }
 }
