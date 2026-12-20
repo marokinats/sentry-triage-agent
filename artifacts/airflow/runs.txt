@@ -1,23 +1,21 @@
 Airflow 2.11.0 Standalone · sentry_triage · UTC
 
-airflow dags list-runs -d sentry_triage -o table
-dag_id        | run_id          | state   | execution_date            | start_date                       | end_date
-==============+=================+=========+===========================+==================================+=================================
-sentry_triage | 03_agent_repeat | success | 2026-12-18T22:01:16+00:00 | 2026-12-18T22:01:27.650153+00:00 | 2026-12-18T22:01:46.506964+00:00
-sentry_triage | 02_baseline     | failed  | 2026-12-18T22:00:47+00:00 | 2026-12-18T22:00:59.336921+00:00 | 2026-12-18T22:01:13.447230+00:00
-sentry_triage | 01_agent        | success | 2026-12-18T21:59:58+00:00 | 2026-12-18T22:00:16.614848+00:00 | 2026-12-18T22:00:35.484862+00:00
-
-01_agent · agent
+jira_01_agent · agent · success
+2026-12-20 14:41:35.487195+00:00 → 2026-12-20 14:41:47.982671+00:00
 prepare=success → evaluate=success → validate=success → publish=success
-evaluate: 49/60, gate=pass
-publish: {"file": "agent-e19eb960e11eb70c3c47cce903bfdcb3b7441c2eb6a512ff619ee6d1b87f3eb5.zip", "reused": true}
+archive_sha256=e000de9ffa548fa218434b515cf7ed31d8be81d1412a3f53f7d6b947702410e0
+evaluate: 49/60, threshold=0.8, fatal=0, gate=pass
+publish: {"file": "agent-21fa286831a0cfe286ec8e0dce0a10a64a7eb467fec7e02feb7375bf3178ce38.zip", "reused": false}
 
-02_baseline · baseline
+jira_02_baseline · baseline · failed
+2026-12-20 14:41:48.669190+00:00 → 2026-12-20 14:41:57.960152+00:00
 prepare=success → evaluate=success → validate=failed → publish=upstream_failed
-evaluate: 8/60, gate=blocked
-validate: ValueError: Выпуск заблокирован: 8/60, порог 80%, критических нарушений 0
+archive_sha256=e000de9ffa548fa218434b515cf7ed31d8be81d1412a3f53f7d6b947702410e0
+evaluate: 8/60, threshold=0.8, fatal=0, gate=blocked
 
-03_agent_repeat · agent
+jira_03_repeat · agent · success
+2026-12-20 14:41:58.994713+00:00 → 2026-12-20 14:42:11.084345+00:00
 prepare=success → evaluate=success → validate=success → publish=success
-evaluate: 49/60, gate=pass
-publish: {"file": "agent-e19eb960e11eb70c3c47cce903bfdcb3b7441c2eb6a512ff619ee6d1b87f3eb5.zip", "reused": true}
+archive_sha256=e000de9ffa548fa218434b515cf7ed31d8be81d1412a3f53f7d6b947702410e0
+evaluate: 49/60, threshold=0.8, fatal=0, gate=pass
+publish: {"file": "agent-21fa286831a0cfe286ec8e0dce0a10a64a7eb467fec7e02feb7375bf3178ce38.zip", "reused": true}
